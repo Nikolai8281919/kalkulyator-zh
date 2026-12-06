@@ -87,13 +87,13 @@ details summary{cursor:pointer;font-weight:700}
 {
 const DEF={
  src:[["Авито"],["Колл-центр"],["Группы ЖК"]],
- rate:[[100,300,350],[90,270,300],[70,230,270]],
+ rate:[[100,230,250],[100,200,230],[90,200,230]],
  min:[5000,4500,4000],
  room:[["Студия",0,28],["1-комн.",0,38],["2-комн.",0,55],["3-комн.",0,75],["4-комн.",0,95]],
  type:[["Поддерживающая"],["Генеральная"],["После ремонта"]],
  dirt:[["Обычное",0],["Сильное",20],["Очень сильное",40]],
  ex:[["Окно (створка)",400,1],["Холодильник внутри",1000],["Духовка внутри",1000],["СВЧ",300],["Кухонный гарнитур внутри",1500],["Балкон (без окон)",500],["Люстра (до 4 ламп)",300,1]]};
-let C;try{C=JSON.parse(localStorage.getItem("zc_cfg3"))||null}catch(e){}
+let C;try{C=JSON.parse(localStorage.getItem("zc_cfg4"))||null}catch(e){}
 if(!C)C=JSON.parse(JSON.stringify(DEF));
 let S={src:0,room:1,type:1,dirt:0,ex:{},area:0};
 const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString("ru-RU")+" ₽",r100=n=>Math.round(n/100)*100;
@@ -104,7 +104,7 @@ function calc(si){const a=area(),rt=C.rate[si][S.type],base0=a*rt,mn=C.min[si];
  const d=sum*C.dirt[S.dirt][1]/100;if(d){rows.push(["Загрязнение +"+C.dirt[S.dirt][1]+"%",d]);sum+=d}
  C.ex.forEach((e,i)=>{const q=S.ex[i]||0;if(!q)return;rows.push([e[0]+(e[2]?" × "+q:""),e[1]*q]);sum+=e[1]*q});
  if(sum<mn){rows.push(["До минимального заказа",mn-sum]);sum=mn}
- return{rows,total:r100(sum),lo:0,hi:0}}
+ return{rows,total:Math.round(sum),lo:0,hi:0}}
 function render(){seg("src",C.src,"src");seg("room",C.room,"room");seg("type",C.type,"type");seg("dirt",C.dirt,"dirt");
  $("ex").innerHTML=C.ex.map((e,i)=>`<label><input type="checkbox" data-e="${i}" ${S.ex[i]?"checked":""}> ${e[0]}${e[3]?"":" · "+f(e[1])}${e[2]?`<input type="number" min="1" value="${S.ex[i]||1}" data-q="${i}">`:""}</label>`).join("");
  const r=calc(S.src);$("total").textContent=f(r.total);$("range").textContent=r.lo!=r.hi?`Вилка по прайсу: ${f(r.lo)} – ${f(r.hi)}`:"";$("area").value=area();
@@ -125,7 +125,7 @@ function cfg(){let h=`<tr><th>Канал</th><th class="n">Поддерж.</th><
  h+=`<tr><td colspan="5"><b>Надбавка за загрязнение, %</b></td></tr>`+C.dirt.map((x,i)=>`<tr><td colspan="4">${x[0]}</td><td class="n"><input class="p" style="width:80px" type="number" data-c="dirt" data-i="${i}" value="${x[1]}"></td></tr>`).join("");
  h+=`<tr><td colspan="5"><b>Допуслуги, ₽</b></td></tr>`+C.ex.map((x,i)=>`<tr><td colspan="4">${x[0]}</td><td class="n"><input class="p" style="width:80px" type="number" data-c="ex" data-i="${i}" value="${x[1]}"></td></tr>`).join("");
  $("cfg").innerHTML=h}
-function saveC(){try{localStorage.setItem("zc_cfg3",JSON.stringify(C))}catch(x){}render()}
+function saveC(){try{localStorage.setItem("zc_cfg4",JSON.stringify(C))}catch(x){}render()}
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,1800)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){S[b.dataset.k]=+b.dataset.i;if(b.dataset.k=="room")S.area=0;render()}});
 document.addEventListener("change",e=>{const t=e.target;
@@ -140,7 +140,7 @@ $("copy").onclick=()=>{const t=$("txt");t.select();(navigator.clipboard?navigato
 $("save").onclick=()=>{const h=H(),r=calc(S.src);h.unshift({d:`${C.room[S.room][0]}, ${C.type[S.type][0].toLowerCase()}`,s:C.src[S.src][0],t:r.total});try{localStorage.setItem("zc_hist",JSON.stringify(h.slice(0,50)))}catch(x){}hist();toast("Расчёт сохранён")};
 $("clr").onclick=()=>{try{localStorage.removeItem("zc_hist")}catch(x){}hist()};
 $("reset").onclick=()=>{S={src:S.src,room:1,type:1,dirt:0,ex:{},area:0};render()};
-$("def").onclick=()=>{C=JSON.parse(JSON.stringify(DEF));try{localStorage.removeItem("zc_cfg3")}catch(x){}render();toast("Цены по умолчанию")};
+$("def").onclick=()=>{C=JSON.parse(JSON.stringify(DEF));try{localStorage.removeItem("zc_cfg4")}catch(x){}render();toast("Цены по умолчанию")};
 render();
 }
 </script></body></html>
