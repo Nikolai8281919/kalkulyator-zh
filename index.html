@@ -94,9 +94,8 @@ const DEF={
  dirt:[["Обычное",0],["Среднее",20],["Сильное",40]],
  ex:[["Окно (створка)",400,1,400],["Холодильник внутри",1000,0,100],["Духовка внутри",1000,0,100],["СВЧ",300,0,100],["Кухонный гарнитур внутри",1500,0,1500],["Балкон (без окон)",500,0,500],["Люстра (до 4 ламп)",300,1,300]],
  inc:["Пыль на доступных поверхностях; полы и плинтусы; санузел и зеркала; кухня снаружи: фасады, плита, раковина; вынос мусора","Всё из поддерживающей уборки; пыль на всех поверхностях, включая верх шкафов; двери, выключатели, радиаторы; налёт и жир на кухне и в санузле; техника снаружи","Строительная пыль со всех поверхностей; следы краски, клея, затирки; полы в несколько этапов; санузел и кухня; двери, подоконники, радиаторы"]};
-let C;try{C=JSON.parse(localStorage.getItem("zc_cfg5"))||null}catch(e){}
+let C;try{C=JSON.parse(localStorage.getItem("zc_cfg6"))||null}catch(e){}
 if(!C)C=JSON.parse(JSON.stringify(DEF));
-if(C.dirt)C.dirt.forEach((x,i)=>{if(DEF.dirt[i])x[0]=DEF.dirt[i][0]});
 let S={src:0,room:1,type:1,dirt:0,ex:{},area:0};
 const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString("ru-RU")+" ₽",r100=n=>Math.round(n/100)*100;
 function seg(id,list,key){$(id).innerHTML=list.map((x,i)=>`<button class="${S[key]==i?"on":""}" data-k="${key}" data-i="${i}">${x[0]}</button>`).join("")}
@@ -115,7 +114,7 @@ function render(){seg("src",C.src,"src");seg("room",C.room,"room");seg("type",C.
  $("rows").innerHTML=r.rows.map(x=>`<div><span>${x[0]}${x[2]?` <span class="sm">${x[2]}</span>`:""}</span><b>${f(x[1])}</b></div>`).join("");
  const dt=new Date().toLocaleDateString("ru-RU"),rm=C.room[S.room][0].replace("комн.","комнатная квартира"),inc=(C.inc&&C.inc[S.type]||"").split(";").map(x=>x.trim()).filter(Boolean);
  const ln=r.rows.map((x,i)=>x[2]&&x[2].includes("×")?`${i+1}. ${x[0]}: ${x[2]} = ${f(x[1])}`:`${i+1}. ${x[0]} — ${f(x[1])}`).join("\n");
- $("txt").value=`Здравствуйте! Подготовили для вас смету 👇\n\n🧾 СМЕТА НА УБОРКУ\nЧистота от Журавлёвых · ${dt}\n\n🏠 Объект: ${rm}, ${area()} м²\n🧹 Вид уборки: ${C.type[S.type][0].toLowerCase()}\n\nРасчёт:\n${ln}\n━━━━━━━━━━━━\n💰 ИТОГО: ${f(r.total)}\n${inc.length?`\nВ уборку входит:\n${inc.map(x=>"✔️ "+x[0].toUpperCase()+x.slice(1)).join("\n")}\n`:""}\nПриезжаем со своими средствами и оборудованием.\nКогда вам удобно?`;
+ $("txt").value=`Здравствуйте! Подготовили для вас смету 👇\n\n🧾 СМЕТА НА УБОРКУ\nЧистота от Журавлёвых · ${dt}\n\n🏠 Объект: ${rm}, ${area()} м²\n🧹 Вид уборки: ${C.type[S.type][0].toLowerCase()}\n\nРасчёт:\n${ln}\n━━━━━━━━━━━━\n💰 ИТОГО: ${f(r.total)}\n\nСпециалисты приезжают со своим инвентарём и средствами для уборки.`;
  const all=C.src.map((s,i)=>[s[0],calc(i).total]),avg=r100(all.reduce((a,b)=>a+b[1],0)/all.length);
  $("cmp").innerHTML=`<tr><th>Канал</th><th class="n">Цена</th><th class="n">От среднего</th></tr>`+all.map((a,i)=>`<tr><td>${a[0]}</td><td class="n">${i==S.src?"<b>"+f(a[1])+"</b>":f(a[1])}</td><td class="n">${a[1]>=avg?"+":""}${Math.round((a[1]/avg-1)*100)}%</td></tr>`).join("");
  $("avg").textContent=`Средняя цена по каналам: ${f(avg)}. Посчитайте 10 реальных квартир и сравните — так будет видно, где цена занижена.`;
@@ -127,9 +126,8 @@ function cfg(){let h=`<tr><th>Канал</th><th class="n">Поддерж.</th><
  h+=`<tr><td colspan="5" class="sm">Цены за м², ₽</td></tr><tr><td colspan="5"><b>Площадь по умолчанию</b></td></tr>`+C.room.map((x,i)=>`<tr><td colspan="4">${x[0]}</td><td class="n"><input class="p" style="width:80px" type="number" data-a="${i}" value="${x[2]}"> м²</td></tr>`).join("");
  h+=`<tr><td colspan="5"><b>Надбавка за загрязнение, %</b></td></tr>`+C.dirt.map((x,i)=>`<tr><td colspan="4">${x[0]}</td><td class="n"><input class="p" style="width:80px" type="number" data-c="dirt" data-i="${i}" value="${x[1]}"></td></tr>`).join("");
  h+=`<tr><td colspan="3"><b>Допуслуги, ₽</b></td><td class="n sm">обычно</td><td class="n sm">после рем.</td></tr>`+C.ex.map((x,i)=>`<tr><td colspan="3">${x[0]}</td><td class="n"><input class="p" style="width:70px" type="number" data-c="ex" data-i="${i}" value="${x[1]}"></td><td class="n"><input class="p" style="width:70px" type="number" data-x="${i}" value="${x[3]!=null?x[3]:x[1]}"></td></tr>`).join("");
- h+=`<tr><td colspan="5"><b>Что входит в уборку</b> <span class="sm">(пункты через точку с запятой, попадают в смету)</span></td></tr>`+C.type.map((x,i)=>`<tr><td colspan="5">${x[0]}<textarea data-inc="${i}" style="min-height:70px">${(C.inc||[])[i]||""}</textarea></td></tr>`).join("");
  $("cfg").innerHTML=h}
-function saveC(){try{localStorage.setItem("zc_cfg5",JSON.stringify(C))}catch(x){}render()}
+function saveC(){try{localStorage.setItem("zc_cfg6",JSON.stringify(C))}catch(x){}render()}
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,1800)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){S[b.dataset.k]=+b.dataset.i;if(b.dataset.k=="room")S.area=0;render()}});
 document.addEventListener("change",e=>{const t=e.target;
@@ -146,7 +144,7 @@ $("copy").onclick=()=>{const t=$("txt");t.select();(navigator.clipboard?navigato
 $("save").onclick=()=>{const h=H(),r=calc(S.src);h.unshift({d:`${C.room[S.room][0]}, ${C.type[S.type][0].toLowerCase()}`,s:C.src[S.src][0],t:r.total});try{localStorage.setItem("zc_hist",JSON.stringify(h.slice(0,50)))}catch(x){}hist();toast("Расчёт сохранён")};
 $("clr").onclick=()=>{try{localStorage.removeItem("zc_hist")}catch(x){}hist()};
 $("reset").onclick=()=>{S={src:S.src,room:1,type:1,dirt:0,ex:{},area:0};render()};
-$("def").onclick=()=>{C=JSON.parse(JSON.stringify(DEF));try{localStorage.removeItem("zc_cfg5")}catch(x){}render();toast("Цены по умолчанию")};
+$("def").onclick=()=>{C=JSON.parse(JSON.stringify(DEF));try{localStorage.removeItem("zc_cfg6")}catch(x){}render();toast("Цены по умолчанию")};
 render();
 }
 </script></body></html>
