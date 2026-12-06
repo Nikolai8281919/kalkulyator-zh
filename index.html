@@ -29,7 +29,7 @@ header h1{font-size:24px;margin:0;margin-right:auto}
 .btn{border:0;border-radius:12px;padding:12px 16px;font:700 15px Manrope,sans-serif;cursor:pointer;background:var(--ac);color:#fff;min-height:44px}
 .btn.g{background:var(--ac2);color:var(--ac)}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-textarea{width:100%;min-height:120px;border:1px solid var(--bd);border-radius:12px;padding:10px;font:14px Manrope;background:var(--bg);color:var(--ink);margin-top:10px}
+textarea{width:100%;min-height:300px;border:1px solid var(--bd);border-radius:12px;padding:10px;font:14px Manrope;background:var(--bg);color:var(--ink);margin-top:10px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--bd)}td.n,th.n{text-align:right;white-space:nowrap}
 .cmp td.n b{color:var(--ac)}
 .scroll{overflow-x:auto}
@@ -79,7 +79,7 @@ details summary{cursor:pointer;font-weight:700}
  <div class="scroll"><table id="cfg"></table></div>
  <div class="btns"><button class="btn g" id="def">Вернуть цены по умолчанию</button></div>
 </details></div>
-<p class="sm">Цены по вашему прайсу за м² для каждого канала. Минимальный заказ для групп ЖК и надбавки за загрязнение — примерные, меняются в настройках.</p>
+<p class="sm">Цены по вашему прайсу за м² для каждого канала. Минимальный заказ для групп ЖК и надбавки за загрязнение примерные, меняются в настройках. В уборке после ремонта холодильник, духовка и СВЧ по 100 ₽ (техника новая).</p>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -92,27 +92,29 @@ const DEF={
  room:[["Студия",0,28],["1-комн.",0,38],["2-комн.",0,55],["3-комн.",0,75],["4-комн.",0,95]],
  type:[["Поддерживающая"],["Генеральная"],["После ремонта"]],
  dirt:[["Обычное",0],["Сильное",20],["Очень сильное",40]],
- ex:[["Окно (створка)",400,1],["Холодильник внутри",1000],["Духовка внутри",1000],["СВЧ",300],["Кухонный гарнитур внутри",1500],["Балкон (без окон)",500],["Люстра (до 4 ламп)",300,1]]};
-let C;try{C=JSON.parse(localStorage.getItem("zc_cfg4"))||null}catch(e){}
+ ex:[["Окно (створка)",400,1,400],["Холодильник внутри",1000,0,100],["Духовка внутри",1000,0,100],["СВЧ",300,0,100],["Кухонный гарнитур внутри",1500,0,1500],["Балкон (без окон)",500,0,500],["Люстра (до 4 ламп)",300,1,300]],
+ inc:["Пыль на доступных поверхностях; полы и плинтусы; санузел и зеркала; кухня снаружи: фасады, плита, раковина; вынос мусора","Всё из поддерживающей уборки; пыль на всех поверхностях, включая верх шкафов; двери, выключатели, радиаторы; налёт и жир на кухне и в санузле; техника снаружи","Строительная пыль со всех поверхностей; следы краски, клея, затирки; полы в несколько этапов; санузел и кухня; двери, подоконники, радиаторы"]};
+let C;try{C=JSON.parse(localStorage.getItem("zc_cfg5"))||null}catch(e){}
 if(!C)C=JSON.parse(JSON.stringify(DEF));
 let S={src:0,room:1,type:1,dirt:0,ex:{},area:0};
 const $=i=>document.getElementById(i),f=n=>Math.round(n).toLocaleString("ru-RU")+" ₽",r100=n=>Math.round(n/100)*100;
 function seg(id,list,key){$(id).innerHTML=list.map((x,i)=>`<button class="${S[key]==i?"on":""}" data-k="${key}" data-i="${i}">${x[0]}</button>`).join("")}
+function pe(i){const e=C.ex[i];return S.type==2&&e[3]!=null?e[3]:e[1]}
 function area(){return S.area||C.room[S.room][2]}
 function calc(si){const a=area(),rt=C.rate[si][S.type],base0=a*rt,mn=C.min[si];
- let rows=[[`Уборка ${a} м² × ${rt} ₽`,base0]];let sum=base0;
- const d=sum*C.dirt[S.dirt][1]/100;if(d){rows.push(["Загрязнение +"+C.dirt[S.dirt][1]+"%",d]);sum+=d}
- C.ex.forEach((e,i)=>{const q=S.ex[i]||0;if(!q)return;rows.push([e[0]+(e[2]?" × "+q:""),e[1]*q]);sum+=e[1]*q});
- if(sum<mn){rows.push(["До минимального заказа",mn-sum]);sum=mn}
+ let rows=[[["Поддерживающая уборка","Генеральная уборка","Уборка после ремонта"][S.type]||C.type[S.type][0],base0,`${a} м² × ${rt} ₽`]];let sum=base0;
+ const d=sum*C.dirt[S.dirt][1]/100;if(d){rows.push([`${C.dirt[S.dirt][0]} загрязнение, +${C.dirt[S.dirt][1]}%`,d,""]);sum+=d}
+ C.ex.forEach((e,i)=>{const q=S.ex[i]||0;if(!q)return;const pr=pe(i);rows.push([e[0],pr*q,e[2]?`${q} шт × ${f(pr)}`:""]);sum+=pr*q});
+ if(sum<mn){rows.push(["Доплата до минимального заказа",mn-sum,`минимум ${f(mn)}`]);sum=mn}
  return{rows,total:Math.round(sum),lo:0,hi:0}}
 function render(){seg("src",C.src,"src");seg("room",C.room,"room");seg("type",C.type,"type");seg("dirt",C.dirt,"dirt");
- $("ex").innerHTML=C.ex.map((e,i)=>`<label><input type="checkbox" data-e="${i}" ${S.ex[i]?"checked":""}> ${e[0]}${e[3]?"":" · "+f(e[1])}${e[2]?`<input type="number" min="1" value="${S.ex[i]||1}" data-q="${i}">`:""}</label>`).join("");
+ $("ex").innerHTML=C.ex.map((e,i)=>`<label><input type="checkbox" data-e="${i}" ${S.ex[i]?"checked":""}> ${e[0]}${" · "+f(pe(i))}${e[2]?`<input type="number" min="1" value="${S.ex[i]||1}" data-q="${i}">`:""}</label>`).join("");
  const r=calc(S.src);$("total").textContent=f(r.total);$("range").textContent=r.lo!=r.hi?`Вилка по прайсу: ${f(r.lo)} – ${f(r.hi)}`:"";$("area").value=area();
  $("rsub").textContent=`${C.src[S.src][0]} · ${C.room[S.room][0]} · ${C.type[S.type][0]}`;
- $("rows").innerHTML=r.rows.map(x=>`<div><span>${x[0]}</span><b>${f(x[1])}</b></div>`).join("");
- const exs=r.rows.slice(1).filter(x=>!x[0].startsWith("Загрязнение")).map(x=>x[0]).join(", ");
- const ln=r.rows.map((x,i)=>{let n=x[0];if(i==0)n=`${C.type[S.type][0]} уборка, ${C.room[S.room][0].replace("комн.","комнатная квартира")}, ${area()} м²`;return `• ${n} — ${f(x[1])}`}).join("\n");
- $("txt").value=`Здравствуйте! Расчёт стоимости уборки:\n\n${ln}\n\nИтого: ${f(r.total)}\n\nРаботаем со своими средствами и оборудованием. Когда вам удобно?`;
+ $("rows").innerHTML=r.rows.map(x=>`<div><span>${x[0]}${x[2]?` <span class="sm">${x[2]}</span>`:""}</span><b>${f(x[1])}</b></div>`).join("");
+ const dt=new Date().toLocaleDateString("ru-RU"),rm=C.room[S.room][0].replace("комн.","комнатная квартира"),inc=(C.inc&&C.inc[S.type]||"").split(";").map(x=>x.trim()).filter(Boolean);
+ const ln=r.rows.map((x,i)=>x[2]&&x[2].includes("×")?`${i+1}. ${x[0]}: ${x[2]} = ${f(x[1])}`:`${i+1}. ${x[0]} — ${f(x[1])}`).join("\n");
+ $("txt").value=`Здравствуйте! Подготовили для вас смету 👇\n\n🧾 СМЕТА НА УБОРКУ\nЧистота от Журавлёвых · ${dt}\n\n🏠 Объект: ${rm}, ${area()} м²\n🧹 Вид уборки: ${C.type[S.type][0].toLowerCase()}\n\nРасчёт:\n${ln}\n━━━━━━━━━━━━\n💰 ИТОГО: ${f(r.total)}\n${inc.length?`\nВ уборку входит:\n${inc.map(x=>"✔️ "+x[0].toUpperCase()+x.slice(1)).join("\n")}\n`:""}\nПриезжаем со своими средствами и оборудованием.\nКогда вам удобно?`;
  const all=C.src.map((s,i)=>[s[0],calc(i).total]),avg=r100(all.reduce((a,b)=>a+b[1],0)/all.length);
  $("cmp").innerHTML=`<tr><th>Канал</th><th class="n">Цена</th><th class="n">От среднего</th></tr>`+all.map((a,i)=>`<tr><td>${a[0]}</td><td class="n">${i==S.src?"<b>"+f(a[1])+"</b>":f(a[1])}</td><td class="n">${a[1]>=avg?"+":""}${Math.round((a[1]/avg-1)*100)}%</td></tr>`).join("");
  $("avg").textContent=`Средняя цена по каналам: ${f(avg)}. Посчитайте 10 реальных квартир и сравните — так будет видно, где цена занижена.`;
@@ -123,9 +125,10 @@ function cfg(){let h=`<tr><th>Канал</th><th class="n">Поддерж.</th><
  h+=C.src.map((x,i)=>`<tr><td>${x[0]}</td>${[0,1,2].map(t=>`<td class="n"><input class="p" style="width:70px" type="number" data-r="${i}" data-t="${t}" value="${C.rate[i][t]}"></td>`).join("")}<td class="n"><input class="p" style="width:80px" type="number" data-m="${i}" value="${C.min[i]}"></td></tr>`).join("");
  h+=`<tr><td colspan="5" class="sm">Цены за м², ₽</td></tr><tr><td colspan="5"><b>Площадь по умолчанию</b></td></tr>`+C.room.map((x,i)=>`<tr><td colspan="4">${x[0]}</td><td class="n"><input class="p" style="width:80px" type="number" data-a="${i}" value="${x[2]}"> м²</td></tr>`).join("");
  h+=`<tr><td colspan="5"><b>Надбавка за загрязнение, %</b></td></tr>`+C.dirt.map((x,i)=>`<tr><td colspan="4">${x[0]}</td><td class="n"><input class="p" style="width:80px" type="number" data-c="dirt" data-i="${i}" value="${x[1]}"></td></tr>`).join("");
- h+=`<tr><td colspan="5"><b>Допуслуги, ₽</b></td></tr>`+C.ex.map((x,i)=>`<tr><td colspan="4">${x[0]}</td><td class="n"><input class="p" style="width:80px" type="number" data-c="ex" data-i="${i}" value="${x[1]}"></td></tr>`).join("");
+ h+=`<tr><td colspan="3"><b>Допуслуги, ₽</b></td><td class="n sm">обычно</td><td class="n sm">после рем.</td></tr>`+C.ex.map((x,i)=>`<tr><td colspan="3">${x[0]}</td><td class="n"><input class="p" style="width:70px" type="number" data-c="ex" data-i="${i}" value="${x[1]}"></td><td class="n"><input class="p" style="width:70px" type="number" data-x="${i}" value="${x[3]!=null?x[3]:x[1]}"></td></tr>`).join("");
+ h+=`<tr><td colspan="5"><b>Что входит в уборку</b> <span class="sm">(пункты через точку с запятой, попадают в смету)</span></td></tr>`+C.type.map((x,i)=>`<tr><td colspan="5">${x[0]}<textarea data-inc="${i}" style="min-height:70px">${(C.inc||[])[i]||""}</textarea></td></tr>`).join("");
  $("cfg").innerHTML=h}
-function saveC(){try{localStorage.setItem("zc_cfg4",JSON.stringify(C))}catch(x){}render()}
+function saveC(){try{localStorage.setItem("zc_cfg5",JSON.stringify(C))}catch(x){}render()}
 function toast(t){const e=$("toast");e.textContent=t;e.hidden=false;setTimeout(()=>e.hidden=true,1800)}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b){S[b.dataset.k]=+b.dataset.i;if(b.dataset.k=="room")S.area=0;render()}});
 document.addEventListener("change",e=>{const t=e.target;
@@ -133,6 +136,8 @@ document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.q!==undefined){if(S.ex[t.dataset.q]){S.ex[t.dataset.q]=Math.max(1,+t.value||1);render()}}
  if(t.dataset.c){C[t.dataset.c][+t.dataset.i][1]=+t.value||0;saveC()}
  if(t.dataset.r!==undefined){C.rate[+t.dataset.r][+t.dataset.t]=+t.value||0;saveC()}
+ if(t.dataset.x!==undefined){C.ex[+t.dataset.x][3]=+t.value||0;saveC()}
+ if(t.dataset.inc!==undefined){C.inc=C.inc||[];C.inc[+t.dataset.inc]=t.value;saveC()}
  if(t.dataset.m!==undefined){C.min[+t.dataset.m]=+t.value||0;saveC()}
  if(t.dataset.a!==undefined){C.room[+t.dataset.a][2]=+t.value||0;saveC()}
  if(t.id=="area"){S.area=Math.max(10,+t.value||0);render()}});
@@ -140,7 +145,7 @@ $("copy").onclick=()=>{const t=$("txt");t.select();(navigator.clipboard?navigato
 $("save").onclick=()=>{const h=H(),r=calc(S.src);h.unshift({d:`${C.room[S.room][0]}, ${C.type[S.type][0].toLowerCase()}`,s:C.src[S.src][0],t:r.total});try{localStorage.setItem("zc_hist",JSON.stringify(h.slice(0,50)))}catch(x){}hist();toast("Расчёт сохранён")};
 $("clr").onclick=()=>{try{localStorage.removeItem("zc_hist")}catch(x){}hist()};
 $("reset").onclick=()=>{S={src:S.src,room:1,type:1,dirt:0,ex:{},area:0};render()};
-$("def").onclick=()=>{C=JSON.parse(JSON.stringify(DEF));try{localStorage.removeItem("zc_cfg4")}catch(x){}render();toast("Цены по умолчанию")};
+$("def").onclick=()=>{C=JSON.parse(JSON.stringify(DEF));try{localStorage.removeItem("zc_cfg5")}catch(x){}render();toast("Цены по умолчанию")};
 render();
 }
 </script></body></html>
